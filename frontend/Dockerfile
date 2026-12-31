@@ -1,0 +1,16 @@
+# Stage 1: Build Angular app
+FROM node:20-alpine AS build
+WORKDIR /app
+
+COPY package.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build --configuration=production
+
+# Stage 2: Serve built files
+FROM nginx:alpine
+
+# If your angular.json "outputPath" uses a different folder name than "frontend", update it below
+COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
+EXPOSE 80
